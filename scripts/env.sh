@@ -8,7 +8,7 @@ die() { echo "error: $*" >&2; exit 1; }
 note() { echo "==> $*"; }
 
 # JDK 17+: keep JAVA_HOME if set, else java on PATH if it runs (macOS ships a
-# stub that doesn't), else a Homebrew JDK. Gradle 8.9 runs on JDK 17–22, so the
+# stub that doesn't), else a Homebrew JDK. Gradle 8.14 runs on JDK 17–24, so the
 # unversioned (newest) Homebrew openjdk is the last resort.
 if [ -z "${JAVA_HOME:-}" ] && ! java -version >/dev/null 2>&1; then
   for c in /opt/homebrew/opt/openjdk@21 /opt/homebrew/opt/openjdk@17 \

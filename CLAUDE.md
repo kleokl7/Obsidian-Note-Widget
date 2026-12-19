@@ -1,7 +1,7 @@
 # Obsidian Note Widget
 
 Android home-screen widget that renders an Obsidian note straight from the
-vault folder (Storage Access Framework). Kotlin, AGP 8.5, Gradle 8.9,
+vault folder (Storage Access Framework). Kotlin, AGP 8.5, Gradle 8.14,
 minSdk 31, targetSdk 34. This is **not** an Obsidian plugin: there is no
 `package.json`, `manifest.json` or TypeScript here.
 
