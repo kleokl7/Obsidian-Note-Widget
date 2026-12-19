@@ -13,7 +13,14 @@ minSdk 31, targetSdk 34. This is **not** an Obsidian plugin: there is no
   for row taps, per-widget prefs, the 15-minute refresh worker.
 - `config/`, `setup/`, `editor/` — the app screens (widget settings, vault
   setup + widget list, popup viewer/editor).
-- `vault/` — SAF file access.
+- `core/tasks/` — the Tasks query engine: task-line parser (emoji format),
+  query parser, filters/sort/group, date expressions, completion and
+  recurrence. Pure Kotlin, unit-tested; `RealVaultSmokeTest` runs it over a
+  real vault when `VAULT_DIR` is set.
+- `vault/` — SAF file access. `VaultTaskIndex` caches every task line on disk
+  (keyed by mtime); `widget/TaskIndexWorker` scans in the background. The
+  widget's RemoteViews factory only reads that cache: scanning a large vault
+  there never finished.
 
 ## Check every change
 

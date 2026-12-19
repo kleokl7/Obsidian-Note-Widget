@@ -63,6 +63,12 @@
     <string name="widget_empty_unreadable">Couldn\'t read “%1$s”.\nTap to pick another note.</string>
     <string name="widget_empty_blank">This note is empty.</string>
 
+    <!-- Tasks query results -->
+    <string name="query_indexing_start">Indexing your vault for task queries…</string>
+    <string name="query_indexing">Indexing your vault… %1$d of %2$d notes</string>
+    <string name="query_no_matches">No tasks match this query.</string>
+    <string name="query_open_failed">Couldn\'t open Obsidian.</string>
+
     <!-- Popup viewer / editor -->
     <string name="editor_save">Save</string>
     <string name="editor_cancel">Cancel</string>

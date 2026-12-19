@@ -1,6 +1,7 @@
 package com.kleanthi.obsidianwidget.core
 
-enum class BlockType { HEADING, PARAGRAPH, BULLET, TASK, QUOTE, CODE, RULE }
+/** QUERY: a ```tasks fence; its text is the query source, run by the widget. */
+enum class BlockType { HEADING, PARAGRAPH, BULLET, TASK, QUOTE, CODE, RULE, QUERY }
 
 data class Block(
     val type: BlockType,
@@ -32,6 +33,7 @@ object MarkdownParser {
         }
 
         var inCode = false
+        var isQuery = false
         var codeStart = 0
         val codeBuf = StringBuilder()
 
@@ -39,7 +41,8 @@ object MarkdownParser {
             val line = lines[i]
             if (inCode) {
                 if (line.trimStart().startsWith("```")) {
-                    blocks.add(Block(BlockType.CODE, codeBuf.toString().trimEnd('\n'), sourceLine = codeStart))
+                    blocks.add(Block(if (isQuery) BlockType.QUERY else BlockType.CODE,
+                        codeBuf.toString().trimEnd('\n'), sourceLine = codeStart))
                     inCode = false
                 } else {
                     codeBuf.append(line).append('\n')
@@ -47,7 +50,10 @@ object MarkdownParser {
                 i++; continue
             }
             when {
-                line.trimStart().startsWith("```") -> { inCode = true; codeStart = i; codeBuf.clear() }
+                line.trimStart().startsWith("```") -> {
+                    inCode = true; codeStart = i; codeBuf.clear()
+                    isQuery = line.trim().removePrefix("```").trim().equals("tasks", ignoreCase = true)
+                }
                 line.isBlank() -> {}
                 headingRe.matches(line) -> {
                     val m = headingRe.find(line)!!
@@ -77,6 +83,7 @@ object MarkdownParser {
             i++
         }
         // Unterminated fence: emit what we collected so the note isn't silently truncated.
+        // An unterminated ```tasks fence stays a code block: Obsidian doesn't run it either.
         if (inCode) blocks.add(Block(BlockType.CODE, codeBuf.toString().trimEnd('\n'), sourceLine = codeStart))
         return blocks
     }

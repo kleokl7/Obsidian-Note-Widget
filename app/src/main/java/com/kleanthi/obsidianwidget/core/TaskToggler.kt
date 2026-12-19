@@ -8,6 +8,9 @@ sealed class ToggleResult {
 object TaskToggler {
     private val lineRe = Regex("""^(\s*[-*+]\s+\[)(.)(]\s?)(.*)$""")
 
+    /** Text after a task line's checkbox (what the widget shows), or null if not a task line. */
+    fun taskText(line: String): String? = lineRe.find(line)?.groupValues?.get(4)
+
     fun toggle(content: String, lineIndex: Int, expectedText: String): ToggleResult {
         val newline = if (content.contains("\r\n")) "\r\n" else "\n"
         val lines = content.replace("\r\n", "\n").split("\n").toMutableList()
