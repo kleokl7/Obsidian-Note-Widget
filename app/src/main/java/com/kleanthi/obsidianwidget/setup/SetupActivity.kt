@@ -17,6 +17,7 @@ import com.kleanthi.obsidianwidget.widget.FontSize
 import com.kleanthi.obsidianwidget.widget.NoteWidgetProvider
 import com.kleanthi.obsidianwidget.widget.ThemeMode
 import com.kleanthi.obsidianwidget.widget.WidgetPrefs
+import com.kleanthi.obsidianwidget.widget.TaskIndexWorker
 import com.kleanthi.obsidianwidget.widget.WidgetRefresher
 import kotlin.concurrent.thread
 
@@ -43,6 +44,7 @@ class SetupActivity : AppCompatActivity() {
         status = findViewById(R.id.status_text)
         findViewById<Button>(R.id.pick_button).setOnClickListener { pickFolder.launch(null) }
         findViewById<Button>(R.id.refresh_button).setOnClickListener {
+            TaskIndexWorker.request(this, force = true)
             WidgetRefresher.refreshAll(this)
             Toast.makeText(this, R.string.setup_refreshed, Toast.LENGTH_SHORT).show()
         }

@@ -3,14 +3,17 @@ package com.kleanthi.obsidianwidget.widget
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import com.kleanthi.obsidianwidget.R
 import com.kleanthi.obsidianwidget.core.MarkdownParser
 import com.kleanthi.obsidianwidget.core.Outline
-import com.kleanthi.obsidianwidget.core.TaskToggler
-import com.kleanthi.obsidianwidget.core.ToggleResult
+import com.kleanthi.obsidianwidget.core.TaskEdits
 import com.kleanthi.obsidianwidget.editor.EditorActivity
 import com.kleanthi.obsidianwidget.vault.VaultRepository
+import com.kleanthi.obsidianwidget.vault.VaultTaskIndex
+import java.time.LocalDate
 
 /**
  * Invisible trampoline for widget row taps. ListView rows can only fire one
@@ -33,12 +36,38 @@ class WidgetActionActivity : Activity() {
                 val path = WidgetPrefs.resolveNote(this, widgetId, repo)
                 val content = path?.let { repo.readNote(it) }
                 if (expected != null && path != null && content != null) {
-                    when (val r = TaskToggler.toggle(content, line, expected)) {
-                        is ToggleResult.Success -> repo.writeNote(path, r.newContent)
-                        ToggleResult.LineMismatch -> { /* stale view — refresh below fixes it */ }
+                    // null = stale view; the refresh below redraws it.
+                    TaskEdits.toggleNoteTask(content, line, expected, LocalDate.now())
+                        ?.let { if (repo.writeNote(path, it)) VaultTaskIndex(this).noteEdited(path, it) }
+                }
+                // Every widget: a query on another widget may list this task too.
+                WidgetRefresher.refreshAll(this)
+            }
+            NoteWidgetProvider.ACT_TOGGLE_TASK -> {
+                val path = intent.getStringExtra(NoteWidgetProvider.EXTRA_PATH)
+                val line = intent.getIntExtra(NoteWidgetProvider.EXTRA_LINE, -1)
+                val expected = intent.getStringExtra(NoteWidgetProvider.EXTRA_EXPECTED)
+                val repo = VaultRepository(this)
+                val content = path?.let { repo.readNote(it) }
+                if (path != null && expected != null && content != null) {
+                    TaskEdits.toggleQueryTask(content, line, expected, LocalDate.now())
+                        ?.let { if (repo.writeNote(path, it)) VaultTaskIndex(this).noteEdited(path, it) }
+                }
+                WidgetRefresher.refreshAll(this)
+            }
+            NoteWidgetProvider.ACT_OPEN_NOTE -> {
+                val path = intent.getStringExtra(NoteWidgetProvider.EXTRA_PATH)
+                val vault = VaultRepository(this).vaultName
+                if (path != null && vault != null) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
+                            "obsidian://open?vault=" + Uri.encode(vault) +
+                                "&file=" + Uri.encode(path.removeSuffix(".md"))
+                        )).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (e: Exception) {
+                        Toast.makeText(this, R.string.query_open_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
-                NoteWidgetProvider.updateWidget(this, AppWidgetManager.getInstance(this), widgetId)
             }
             NoteWidgetProvider.ACT_FOLD -> {
                 val key = intent.getStringExtra(NoteWidgetProvider.EXTRA_EXPECTED)

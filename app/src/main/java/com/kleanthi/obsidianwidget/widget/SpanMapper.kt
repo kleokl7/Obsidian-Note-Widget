@@ -71,7 +71,8 @@ object SpanMapper {
             b.setSpan(StyleSpan(Typeface.ITALIC), 0, b.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             b
         }
-        BlockType.CODE -> {
+        // QUERY blocks are expanded into result rows by the factory; this is the fallback.
+        BlockType.CODE, BlockType.QUERY -> {
             val s = SpannableString(block.text)
             if (s.isNotEmpty()) {
                 s.setSpan(TypefaceSpan("monospace"), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

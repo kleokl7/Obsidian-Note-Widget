@@ -10,8 +10,21 @@ time Obsidian runs.
 - **Rendered markdown** on the home screen: headings, bold/italic, links,
   `==highlights==`, inline code, quotes, bullets, task lists.
 - **Tappable tasks** — toggling writes `- [ ]`/`- [x]` to the file
-  immediately. Custom task states from the Tasks plugin render with their
-  own glyphs (`/` in progress, `-` cancelled, `>` forwarded).
+  immediately, with the Tasks plugin's `✅ YYYY-MM-DD` done date; a recurring
+  task (`🔁`) gets its next occurrence. Custom task states from the Tasks
+  plugin render with their own glyphs (`/` in progress, `-` cancelled,
+  `>` forwarded).
+- **Tasks queries** — a ` ```tasks ` block shows its live results, read from
+  the whole vault: filters (dates, done/not done, tags, paths, headings,
+  priority, descriptions, `AND`/`OR`/`NOT`), sorting, grouping, `limit` and
+  the `hide`/`show` layout options of the
+  [Tasks plugin](https://publish.obsidian.md/tasks/) (emoji format). Each
+  result shows its dates and source note; the checkbox ticks the task in its
+  own note and tapping the text opens that note in Obsidian. Lines the widget
+  can't run (`filter by function`, presets, `status.symbol`) show as a ⚠
+  warning above the results instead of being silently ignored. The first
+  scan indexes the vault in the background; after that only changed notes are
+  re-read.
 - **Folding** — tasks with sub-items fold; tapping a heading collapses its
   whole section; the ⊖/⊕ header button collapses or expands everything.
   Headings show an open-task count for their section.

@@ -56,6 +56,20 @@ class MarkdownParserTest {
         assertEquals(4, b[1].sourceLine)
     }
 
+    @Test fun `tasks fences become query blocks, other fences stay code`() {
+        val md = "```tasks\nnot done\ntags include #owner/jeff \n```\n``` dataview\nLIST\n```\n``` Tasks \nno due date\n```"
+        val b = MarkdownParser.parse(md)
+        assertEquals(listOf(BlockType.QUERY, BlockType.CODE, BlockType.QUERY), b.map { it.type })
+        assertEquals("not done\ntags include #owner/jeff ", b[0].text)
+        assertEquals(0, b[0].sourceLine)
+        assertEquals("no due date", b[2].text)
+    }
+
+    @Test fun `unterminated tasks fence stays code`() {
+        val b = MarkdownParser.parse("```tasks\nnot done")
+        assertEquals(BlockType.CODE, b.single().type)
+    }
+
     @Test fun `crlf input parses like lf`() {
         val b = MarkdownParser.parse("# A\r\n- [ ] t\r\n")
         assertEquals(BlockType.HEADING, b[0].type)

@@ -19,8 +19,8 @@ import com.kleanthi.obsidianwidget.R
 import com.kleanthi.obsidianwidget.core.BlockType
 import com.kleanthi.obsidianwidget.core.InlineStyler
 import com.kleanthi.obsidianwidget.core.MarkdownParser
-import com.kleanthi.obsidianwidget.core.TaskToggler
-import com.kleanthi.obsidianwidget.core.ToggleResult
+import com.kleanthi.obsidianwidget.core.TaskEdits
+import com.kleanthi.obsidianwidget.widget.WidgetRefresher
 import com.kleanthi.obsidianwidget.vault.VaultRepository
 import com.kleanthi.obsidianwidget.widget.NoteWidgetProvider
 import com.kleanthi.obsidianwidget.widget.Palette
@@ -136,17 +136,15 @@ class EditorActivity : AppCompatActivity() {
     private fun toggleTask(line: Int, expected: String) {
         val path = notePath ?: return
         val content = repo.readNote(path) ?: return
-        when (val r = TaskToggler.toggle(content, line, expected)) {
-            is ToggleResult.Success -> {
-                if (!repo.writeNote(path, r.newContent)) {
-                    Toast.makeText(this, R.string.editor_save_error, Toast.LENGTH_LONG).show()
-                    return
-                }
-                if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                    NoteWidgetProvider.updateWidget(this, AppWidgetManager.getInstance(this), widgetId)
-                }
+        // null = stale render; re-rendered below.
+        val updated = TaskEdits.toggleNoteTask(content, line, expected, java.time.LocalDate.now())
+        if (updated != null) {
+            if (!repo.writeNote(path, updated)) {
+                Toast.makeText(this, R.string.editor_save_error, Toast.LENGTH_LONG).show()
+                return
             }
-            ToggleResult.LineMismatch -> { /* stale render — re-render below */ }
+            // Every widget: a query on another widget may list this task too.
+            WidgetRefresher.refreshAll(this)
         }
         showViewMode()
     }

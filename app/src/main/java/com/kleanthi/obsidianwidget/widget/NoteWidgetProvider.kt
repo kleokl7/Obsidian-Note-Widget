@@ -30,6 +30,10 @@ class NoteWidgetProvider : AppWidgetProvider() {
         const val ACT_FOLD_HEAD = "fold_head"
         const val ACT_FOLD_ALL = "fold_all"
         const val ACT_EDIT = "edit"
+        /** Query result rows: tick a task in its own note / open that note in Obsidian. */
+        const val ACT_TOGGLE_TASK = "toggle_task"
+        const val ACT_OPEN_NOTE = "open_note"
+        const val EXTRA_PATH = "path"
 
         fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val repo = VaultRepository(context)

@@ -14,8 +14,8 @@ android {
         applicationId = "com.kleanthi.obsidianwidget"
         minSdk = 31
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.4.8"
+        versionCode = 14
+        versionName = "0.5.0"
     }
 
     signingConfigs {
